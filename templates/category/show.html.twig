@@ -1,0 +1,4 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block body %}<p><a class="read" href="{{ path('category_index') }}">← Catégories</a></p><h1>{{ category.name }}</h1>
+{% include 'shared/cards.html.twig' %}{% endblock %}

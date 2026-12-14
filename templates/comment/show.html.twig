@@ -1,0 +1,6 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}Commentaire{% endblock %}
+{% block admin %}
+<p><a class="read" href="{{ path('app_comment_index') }}">← Commentaires</a></p><h1>Commentaire</h1>
+<div class="panel edit-panel"><p>{{ comment.author.email }} · {{ comment.createdAt|date('d/m/Y H:i') }}</p><p>{{ comment.content|nl2br }}</p><a href="{{ path('article_show', {id: comment.article.id, _fragment: 'commentaires'}) }}">{{ comment.article.title }}</a></div>
+{% endblock %}

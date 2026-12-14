@@ -1,0 +1,6 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}Compte utilisateur{% endblock %}
+{% block admin %}
+<p><a class="read" href="{{ path('app_user_index') }}">← Utilisateurs</a></p><h1>Compte utilisateur</h1>
+<div class="panel edit-panel"><p><strong>{{ user.email }}</strong></p><p>{{ 'ROLE_ADMIN' in user.roles ? 'Administrateur' : 'Utilisateur' }}</p><a class="button" href="{{ path('app_user_edit', {id: user.id}) }}">Modifier</a></div>
+{% endblock %}

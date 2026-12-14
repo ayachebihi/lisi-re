@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% block layout %}
+{% set active = app.request.attributes.get('_route') %}
+{% set navigation = {
+    admin_dashboard: ['Tableau de bord', 'grid', 'admin_dashboard'],
+    admin_articles: ['Articles', 'file', 'article_'],
+    admin_categories: ['Catégories', 'folder', 'category_'],
+    admin_tags: ['Tags', 'tag', 'tag_'],
+    app_comment_index: ['Commentaires', 'chat', 'app_comment_'],
+    app_user_index: ['Utilisateurs', 'users', 'app_user_']
+} %}
+<div class="admin-shell">
+    <aside class="sidebar"><div class="sidebar-inner">
+        {% include 'shared/brand.html.twig' %}
+        <nav aria-label="Administration">
+        {% for route, entry in navigation %}
+            {% set current = active == route or active starts with entry[2] %}
+            <a href="{{ path(route) }}" {% if current %}class="active" aria-current="{{ active == route ? 'page' : 'true' }}"{% endif %}>
+            {% include 'shared/icon.html.twig' with {icon: entry[1]} %}{{ entry[0] }}</a>
+        {% endfor %}
+        </nav>
+        <nav aria-label="Quitter l’administration">
+            <a href="{{ path('home') }}">{% include 'shared/icon.html.twig' with {icon: 'arrow'} %}Retour au site public</a>
+            <a href="{{ logout_path() }}">{% include 'shared/icon.html.twig' with {icon: 'exit'} %}Déconnexion</a>
+        </nav>
+    </div></aside>
+    <main class="admin-main" id="contenu">
+
+        <header class="admin-top">
+            <strong>{{ block('title') }}</strong>
+            <details class="admin-account">
+                <summary><span class="avatar" aria-hidden="true">{{ app.user.email|first|upper }}</span><span>{{ app.user.email }}</span>{% include 'shared/icon.html.twig' with {icon: 'chevron'} only %}</summary>
+                <div class="panel"><a href="{{ path('public_dashboard') }}">Mon espace</a><a href="{{ logout_path() }}">Déconnexion</a></div>
+            </details>
+        </header>
+        <div class="admin-content">{% include 'shared/flashes.html.twig' %}{% block admin %}{% endblock %}</div>
+    </main>
+</div>
+{% endblock %}

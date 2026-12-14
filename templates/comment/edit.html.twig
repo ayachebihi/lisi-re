@@ -1,0 +1,4 @@
+{% extends is_granted('ROLE_ADMIN') ? 'shared/manage_form.html.twig' : 'base.html.twig' %}
+{% set heading = 'Modifier le commentaire' %}
+{% set back = 'app_comment_index' %}
+{% block body %}<h1>{{ heading }}</h1><div class="panel edit-panel">{{ form_start(form) }}{{ form_widget(form) }}<button class="button primary">Enregistrer</button>{{ form_end(form) }}</div><p><a href="{{ path('article_show', {id: comment.article.id, _fragment: 'commentaires'}) }}">Retour à l’article</a></p>{% endblock %}

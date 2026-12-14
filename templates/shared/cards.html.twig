@@ -1,0 +1,30 @@
+<div class="cards">
+{% for article in articles %}
+    <article class="card">
+        <a class="card-cover" href="{{ path('article_show', {id: article.id}) }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ asset(article_image(article.image)) }}" alt="" loading="lazy" width="640" height="400">
+        </a>
+        <div class="card-body">
+            <div class="card-category">
+                {% if article.category %}
+                    <a class="pill" href="{{ path('category_show', {id: article.category.id}) }}">{{ article.category.name }}</a>
+                {% endif %}
+            </div>
+            <h3><a href="{{ path('article_show', {id: article.id}) }}">{{ article.title }}</a></h3>
+            <p class="card-description">{{ article.content|length > 130 ? article.content|slice(0, 130) ~ '…' : article.content }}</p>
+            <div class="metadata card-meta">
+                <time datetime="{{ article.createdAt|date('c') }}">{{ article.createdAt|date('d/m/Y') }}</time>
+                {% if article.author %}<span>Par {{ article.author.email|split('@')|first }}</span>{% endif %}
+            </div>
+            {% if article.tags|length %}
+                <div class="actions card-tags">
+                    {% for tag in article.tags %}<a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">{{ tag.name }}</a>{% endfor %}
+                </div>
+            {% endif %}
+            <a class="read card-read" href="{{ path('article_show', {id: article.id}) }}" aria-label="Lire l’article « {{ article.title }} »">
+                Lire l’article <span class="card-arrow">{% include 'shared/icon.html.twig' with {icon: 'arrow'} only %}</span>
+            </a>
+        </div>
+    </article>
+{% else %}<p class="empty">Aucun article trouvé.</p>{% endfor %}
+</div>

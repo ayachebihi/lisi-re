@@ -1,0 +1,4 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ tag.name }}{% endblock %}
+{% block body %}<p><a class="read" href="{{ path('tag_index') }}">← Tags</a></p><h1>{{ tag.name }}</h1>
+{% include 'shared/cards.html.twig' %}{% endblock %}

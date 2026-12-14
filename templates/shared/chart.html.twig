@@ -1,0 +1,3 @@
+{% set peak = max([1]|merge(series|map(row => row.value))) %}
+{% for row in series %}<div class="chart-row"><span>{{ row.label }}</span><strong>{{ row.value }}</strong><meter value="{{ row.value }}" min="0" max="{{ peak }}" aria-label="{{ row.label }}"></meter></div>
+{% else %}<p class="empty">Aucune donnée disponible.</p>{% endfor %}

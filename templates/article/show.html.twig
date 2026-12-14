@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block body %}
+<article class="story story-article">
+    <header class="story-heading">
+    <p><a class="read" href="{{ path('article_index') }}">← Tous les articles</a></p>
+    <div class="metadata">{% if article.category %}<a class="pill" href="{{ path('category_show', {id: article.category.id}) }}">{{ article.category.name }}</a>{% endif %}
+        <time datetime="{{ article.createdAt|date('c') }}">{{ article.createdAt|date('d/m/Y') }}</time>
+        {% if article.author %}<span>Par {{ article.author.email|split('@')|first }}</span>{% endif %}
+    </div>
+    <h1>{{ article.title }}</h1>
+    </header>
+    <img class="story-image" src="{{ asset(article_image(article.image)) }}" alt="" width="960" height="480">
+    <div class="prose">{{ article.content|nl2br }}</div>
+    <div class="actions story-tags">{% for tag in article.tags %}<a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">{{ tag.name }}</a>{% endfor %}</div>
+</article>
+{% if related %}<section class="section"><h2>À lire aussi</h2>{% include 'shared/cards.html.twig' with {articles: related} %}</section>{% endif %}
+<section class="section story" id="commentaires"><h2>Commentaires</h2>
+{% for comment in article.comments %}
+    <article class="panel comment"><div class="metadata"><strong>{{ comment.author.email|split('@')|first }}</strong><time datetime="{{ comment.createdAt|date('c') }}">{{ comment.createdAt|date('d/m/Y H:i') }}</time></div>
+    <p>{{ comment.content|nl2br }}</p>
+    {% if app.user and (app.user.id == comment.author.id or is_granted('ROLE_ADMIN')) %}<div class="actions">
+        <a class="button" href="{{ path('app_comment_edit', {id: comment.id}) }}">Modifier</a>
+        {% include 'shared/delete.html.twig' with {route: 'comment_delete', token: 'comment_delete_', id: comment.id} %}
+    </div>{% endif %}</article>
+{% else %}<p class="empty">Aucun commentaire pour le moment.</p>{% endfor %}
+{% if commentForm %}<div class="panel">{{ form_start(commentForm) }}{{ form_widget(commentForm) }}<button class="button primary">Publier</button>{{ form_end(commentForm) }}</div>
+{% else %}<p><a href="{{ path('app_login') }}">Connectez-vous</a> pour commenter.</p>{% endif %}
+</section>
+{% endblock %}

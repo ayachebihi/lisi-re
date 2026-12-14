@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Accueil{% endblock %} · Lisière</title>
+    <link rel="icon" href="{{ asset('logo.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('editorial.css') }}">
+    <script src="{{ asset('editorial.js') }}" defer></script>
+</head>
+<body>
+<a href="#contenu" class="skip">Aller au contenu</a>
+{% block layout %}
+<header class="site-header">
+    <div class="shell nav">
+        {% include 'shared/brand.html.twig' %}
+        {% set currentRoute = app.request.attributes.get('_route') %}
+        <nav class="primary-nav" aria-label="Navigation principale">
+            <a href="{{ path('article_index') }}" {% if currentRoute starts with 'article_' and currentRoute != 'articles_by_tag' %}aria-current="{{ currentRoute == 'article_index' ? 'page' : 'true' }}"{% endif %}>Articles</a>
+            <a href="{{ path('category_index') }}" {% if currentRoute starts with 'category_' %}aria-current="{{ currentRoute == 'category_index' ? 'page' : 'true' }}"{% endif %}>Catégories</a>
+            <a href="{{ path('tag_index') }}" {% if currentRoute == 'tag_index' or currentRoute == 'articles_by_tag' %}aria-current="{{ currentRoute == 'tag_index' ? 'page' : 'true' }}"{% endif %}>Tags</a>
+        </nav>
+        <div class="actions">
+            {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('admin_dashboard') }}">Administration</a>{% endif %}
+            {% if app.user %}
+                <a class="button" href="{{ path('public_dashboard') }}">Mon espace</a>
+            {% else %}
+                <a class="button" href="{{ path('app_login') }}">Connexion</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+<main id="contenu" class="shell main">
+    {% include 'shared/flashes.html.twig' %}
+    {% block body %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="shell footer">
+    <div>{% include 'shared/brand.html.twig' %}<p>Une revue pour les esprits curieux.</p></div>
+    <nav aria-label="Pied de page">
+        <a href="{{ path('article_index') }}">Tous les articles</a>
+        <a href="{{ path('category_index') }}">Catégories</a>
+        <a href="{{ path(app.user ? 'public_dashboard' : 'app_register') }}">{{ app.user ? 'Mon espace' : 'Créer un compte' }}</a>
+    </nav>
+</div></footer>
+{% endblock %}
+</body>
+</html>

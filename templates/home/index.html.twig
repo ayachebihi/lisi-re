@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">La revue Lisière</p>
+        <h1>Le plaisir<br>de découvrir<span>.</span></h1>
+        <p>Technologie, voyages, cuisine et sport. Des lectures pour comprendre, s’inspirer et ouvrir le champ des possibles.</p>
+        <a class="button primary" href="{{ path('article_index') }}">Explorer les articles <span aria-hidden="true">↗</span></a>
+    </div>
+    <img class="hero-image" src="{{ asset('uploads/articles/revue.webp') }}" alt="Carnet ouvert sur un bureau éclairé par le soleil" width="650" height="500" fetchpriority="high">
+</section>
+<section class="section"><div class="section-heading"><h2>Les dernières lectures</h2><a class="read" href="{{ path('article_index') }}">Tous les articles ↗</a></div>
+{% include 'shared/cards.html.twig' %}</section>
+<section class="section"><h2>Explorer par catégorie</h2><div class="topics">
+{% for category in categories %}<a class="topic" href="{{ path('category_show', {id: category.id}) }}">{{ category.name }} <span aria-hidden="true">↗</span></a>
+{% else %}<p>Aucune catégorie disponible.</p>{% endfor %}</div></section>
+{% if popular %}<section class="section"><h2>Les articles les plus commentés</h2>{% include 'shared/cards.html.twig' with {articles: popular} %}</section>{% endif %}
+{% if tags %}<section class="section"><h2>Les tags</h2><div class="actions">{% for tag in tags %}<a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">{{ tag.name }}</a>{% endfor %}</div></section>{% endif %}
+{% if comments %}<section class="section"><h2>Conversations récentes</h2><div class="panel">{% for comment in comments %}<p><a href="{{ path('article_show', {id: comment.article.id, _fragment: 'commentaires'}) }}">{{ comment.article.title }}</a> · {{ comment.content|length > 100 ? comment.content|slice(0, 100) ~ '…' : comment.content }}</p>{% endfor %}</div></section>{% endif %}
+{% endblock %}

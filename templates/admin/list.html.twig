@@ -1,0 +1,25 @@
+{% extends 'admin/layout.html.twig' %}
+{% set titles = {article:'Articles', category:'Catégories', tag:'Tags', user:'Utilisateurs', comment:'Commentaires'} %}
+{% set prefix = section in ['user', 'comment'] ? 'app_' ~ section : section %}
+{% block title %}{{ titles[section] }}{% endblock %}
+{% block admin %}
+<div class="section-heading admin-heading"><h1>{{ titles[section] }}</h1>{% if section != 'comment' %}<a class="button primary" href="{{ path(prefix ~ '_new') }}">{% include 'shared/icon.html.twig' with {icon: 'plus'} %}Ajouter</a>{% endif %}</div>
+{% if items %}<label class="table-search" hidden>Filtrer la liste<input type="search" data-table-search placeholder="Rechercher dans ce tableau"></label>{% endif %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ titles[section] }}">
+<table><thead><tr><th scope="col">{{ section == 'user' ? 'Adresse e-mail' : (section == 'comment' ? 'Commentaire' : 'Nom') }}</th><th scope="col">Informations</th><th scope="col">Actions</th></tr></thead>
+<tbody>{% for item in items %}
+<tr data-search-row>
+<td>{% if section == 'article' %}<div class="table-article"><img src="{{ asset(article_image(item.image)) }}" width="54" height="42" alt="" loading="lazy"><strong>{{ item.title }}</strong></div>{% elseif section == 'comment' %}{{ item.content|length > 90 ? item.content|slice(0, 90) ~ '…' : item.content }}{% elseif section == 'user' %}{{ item.email }}{% else %}{{ item.name }}{% endif %}</td>
+<td>{% if section == 'article' %}<div class="table-meta"><span class="pill">{{ item.category ? item.category.name : 'Sans catégorie' }}</span><time datetime="{{ item.createdAt|date('c') }}">{{ item.createdAt|date('d/m/Y') }}</time></div>
+{% elseif section == 'user' %}<span class="pill {{ 'ROLE_ADMIN' in item.roles ? 'role-admin' }}">{{ 'ROLE_ADMIN' in item.roles ? 'Administrateur' : 'Utilisateur' }}</span>
+{% elseif section == 'comment' %}{{ item.author.email }} · {{ item.createdAt|date('d/m/Y') }}
+{% else %}{{ item.articles|length }} article(s){% endif %}</td>
+<td><div class="actions">
+<a class="button" href="{{ path(section == 'tag' ? 'articles_by_tag' : prefix ~ '_show', {id: item.id}) }}">{% include 'shared/icon.html.twig' with {icon: 'eye'} %}Consulter</a>
+<a class="button" href="{{ path(prefix ~ '_edit', {id: item.id}) }}">{% include 'shared/icon.html.twig' with {icon: 'edit'} %}Modifier</a>
+{% include 'shared/delete.html.twig' with {route: section == 'comment' ? 'comment_delete' : prefix ~ '_delete', token: section == 'user' ? 'delete' : section ~ '_delete_', id: item.id} %}
+</div></td></tr>
+{% else %}<tr><td colspan="3">Aucun élément à afficher.</td></tr>{% endfor %}
+<tr data-table-empty hidden><td colspan="3">Aucun résultat.</td></tr>
+</tbody></table></div>
+{% endblock %}

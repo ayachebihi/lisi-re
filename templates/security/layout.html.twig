@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<div class="auth">
+    <div class="panel auth-form">{% block auth %}{% endblock %}</div>
+    <div class="auth-image"><img src="{{ asset('uploads/articles/revue.webp') }}" alt="" width="512" height="512"></div>
+</div>
+{% endblock %}

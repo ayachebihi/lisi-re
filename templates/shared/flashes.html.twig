@@ -1,0 +1,10 @@
+<div aria-live="polite">
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        <p class="notice {{ type }}" role="{{ type == 'danger' ? 'alert' : 'status' }}">
+            {% include 'shared/icon.html.twig' with {icon: type == 'danger' ? 'alert' : (type == 'success' ? 'check' : 'info')} only %}
+            <span>{{ message }}</span>
+        </p>
+    {% endfor %}
+{% endfor %}
+</div>

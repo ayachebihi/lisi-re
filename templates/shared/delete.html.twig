@@ -1,0 +1,4 @@
+<form method="post" action="{{ path(route, {id: id}) }}" data-confirm="Confirmer la suppression ?">
+    <input type="hidden" name="_token" value="{{ csrf_token(token ~ id) }}">
+    <button type="submit" class="button danger">{% include 'shared/icon.html.twig' with {icon: 'bin'} only %}Supprimer</button>
+</form>

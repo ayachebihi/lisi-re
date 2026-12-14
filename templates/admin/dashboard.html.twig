@@ -1,0 +1,25 @@
+{% extends 'admin/layout.html.twig' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block admin %}
+<div class="section-heading admin-heading"><h1>Tableau de bord</h1><div class="actions"><a class="button primary" href="{{ path('article_new') }}">Ajouter un article</a><a class="button" href="{{ path('category_new') }}">Ajouter une catégorie</a></div></div>
+
+{% set statIcons = {'Articles': 'file', 'Catégories': 'folder', 'Tags': 'tag', 'Utilisateurs': 'users', 'Commentaires': 'chat'} %}
+<div class="stats admin-stats">
+    {% for label, value in counts %}
+        <article class="panel stat">
+            <span class="stat-icon">{% include 'shared/icon.html.twig' with {icon: statIcons[label]|default('grid')} only %}</span>
+            <strong>{{ value }}</strong>
+            <span class="stat-label">{{ label }}</span>
+        </article>
+    {% endfor %}
+</div>
+<div class="charts section admin-panels">{% for title, series in charts %}
+<section class="panel"><h2>{{ title }}</h2>
+{% include 'shared/chart.html.twig' %}</section>
+{% endfor %}</div>
+<div class="charts section admin-panels">
+<section class="panel"><h2>Dernières publications</h2><ul class="activity">{% for article in articles %}<li><a href="{{ path('article_show', {id: article.id}) }}">{{ article.title }}</a><time>{{ article.createdAt|date('d/m/Y') }}</time></li>{% else %}<li>Aucun article.</li>{% endfor %}</ul></section>
+<section class="panel"><h2>Derniers comptes créés</h2><ul class="activity">{% for user in users %}<li><a href="{{ path('app_user_show', {id: user.id}) }}">{{ user.email }}</a></li>{% else %}<li>Aucun compte.</li>{% endfor %}</ul></section>
+<section class="panel"><h2>Derniers commentaires</h2><ul class="activity">{% for comment in comments %}<li><a href="{{ path('app_comment_show', {id: comment.id}) }}">{{ comment.content|length > 68 ? comment.content|slice(0, 68) ~ '…' : comment.content }}</a><time>{{ comment.createdAt|date('d/m/Y') }}</time></li>{% else %}<li>Aucun commentaire.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}
