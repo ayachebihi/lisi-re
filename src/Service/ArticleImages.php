@@ -22,6 +22,7 @@ final class ArticleImages
             'image/jpeg' => 'jpg',
             'image/png' => 'png',
             'image/webp' => 'webp',
+            default => throw new \InvalidArgumentException('Format d’image non pris en charge.'),
         };
         $name = bin2hex(random_bytes(16)).'.'.$extension;
         $file->move($this->root.'/articles', $name);

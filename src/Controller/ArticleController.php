@@ -30,7 +30,7 @@ class ArticleController extends AbstractController
         return $this->save($request, $article, $em, $images);
     }
 
-    #[Route('/{id}/edit', name: 'article_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'article_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function edit(Request $request, Article $article, EntityManagerInterface $em, ArticleImages $images): Response
     {
@@ -103,10 +103,18 @@ class ArticleController extends AbstractController
                 ->orderBy('a.createdAt', 'DESC')->setMaxResults(3)->getQuery()->getResult()
             : [];
 
-        return $this->render('article/show.html.twig', ['article' => $article, 'commentForm' => $form, 'related' => $related]);
+        $comments = $em->getRepository(\App\Entity\Comment::class)
+            ->findBy(['article' => $article], ['createdAt' => 'ASC', 'id' => 'ASC']);
+
+        return $this->render('article/show.html.twig', [
+            'article' => $article,
+            'comments' => $comments,
+            'commentForm' => $form,
+            'related' => $related,
+        ]);
     }
 
-    #[Route('/{id}/delete', name: 'article_delete', methods: ['POST'])]
+    #[Route('/{id}/delete', name: 'article_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function delete(Request $request, Article $article, EntityManagerInterface $em, ArticleImages $images): Response
     {

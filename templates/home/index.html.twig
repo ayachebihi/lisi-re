@@ -2,19 +2,74 @@
 {% block body %}
 <section class="hero">
     <div class="hero-copy">
-        <p class="eyebrow">La revue Lisière</p>
-        <h1>Le plaisir<br>de découvrir<span>.</span></h1>
-        <p>Technologie, voyages, cuisine et sport. Des lectures pour comprendre, s’inspirer et ouvrir le champ des possibles.</p>
-        <a class="button primary" href="{{ path('article_index') }}">Explorer les articles <span aria-hidden="true">↗</span></a>
+        <p class="eyebrow">La revue &amp; bibliothèque Lisière</p>
+        <h1>Tournez<br>la page<span>.</span></h1>
+        <p>Nature, voyages, culture, technologie, cuisine et sport. Des récits illustrés présentés comme de véritables livres à feuilleter page après page.</p>
+        <div class="actions">
+            <a class="button primary" href="{{ path('article_index') }}">Explorer la bibliothèque <span aria-hidden="true">↗</span></a>
+            <a class="button" href="{{ path('category_index') }}">Parcourir les thèmes</a>
+        </div>
     </div>
     <img class="hero-image" src="{{ asset('uploads/articles/revue.webp') }}" alt="Carnet ouvert sur un bureau éclairé par le soleil" width="650" height="500" fetchpriority="high">
 </section>
-<section class="section"><div class="section-heading"><h2>Les dernières lectures</h2><a class="read" href="{{ path('article_index') }}">Tous les articles ↗</a></div>
-{% include 'shared/cards.html.twig' %}</section>
-<section class="section"><h2>Explorer par catégorie</h2><div class="topics">
-{% for category in categories %}<a class="topic" href="{{ path('category_show', {id: category.id}) }}">{{ category.name }} <span aria-hidden="true">↗</span></a>
-{% else %}<p>Aucune catégorie disponible.</p>{% endfor %}</div></section>
-{% if popular %}<section class="section"><h2>Les articles les plus commentés</h2>{% include 'shared/cards.html.twig' with {articles: popular} %}</section>{% endif %}
-{% if tags %}<section class="section"><h2>Les tags</h2><div class="actions">{% for tag in tags %}<a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">{{ tag.name }}</a>{% endfor %}</div></section>{% endif %}
-{% if comments %}<section class="section"><h2>Conversations récentes</h2><div class="panel">{% for comment in comments %}<p><a href="{{ path('article_show', {id: comment.article.id, _fragment: 'commentaires'}) }}">{{ comment.article.title }}</a> · {{ comment.content|length > 100 ? comment.content|slice(0, 100) ~ '…' : comment.content }}</p>{% endfor %}</div></section>{% endif %}
+
+<div class="continue-reading-banner" data-continue-reading hidden>
+    <div>
+        <small class="eyebrow" style="margin:0;color:#8a6a32;">Reprendre votre lecture</small>
+        <strong data-continue-title>—</strong>
+        <span data-continue-meta></span>
+    </div>
+    <a class="button primary" data-continue-link href="#">Continuer la lecture →</a>
+</div>
+
+<section class="section">
+    <div class="section-heading">
+        <h2>Les dernières éditions</h2>
+        <a class="read" href="{{ path('article_index') }}">Tous les livres ↗</a>
+    </div>
+    {% include 'shared/cards.html.twig' %}
+</section>
+
+<section class="section">
+    <h2>Explorer par catégorie</h2>
+    <div class="topics">
+        {% for category in categories %}
+            <a class="topic" href="{{ path('category_show', {id: category.id}) }}">
+                <span>{{ category.name }}</span>
+                <span aria-hidden="true">{{ category.articles|length }} ↗</span>
+            </a>
+        {% else %}
+            <p>Aucune catégorie disponible.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if popular %}
+<section class="section">
+    <h2>Les livres les plus commentés</h2>
+    {% include 'shared/cards.html.twig' with {articles: popular} %}
+</section>
+{% endif %}
+
+{% if tags %}
+<section class="section">
+    <h2>Mots-clés de la revue</h2>
+    <div class="actions">
+        {% for tag in tags %}
+            <a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">{{ tag.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if comments %}
+<section class="section">
+    <h2>Notes de lecture récentes</h2>
+    <div class="panel">
+        {% for comment in comments %}
+            <p><a href="{{ path('article_show', {id: comment.article.id, _fragment: 'commentaires'}) }}">{{ comment.article.title }}</a> · {{ comment.content|length > 110 ? comment.content|slice(0, 110) ~ '…' : comment.content }}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

@@ -44,7 +44,7 @@ class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'category_show')]
+    #[Route('/{id}', name: 'category_show', requirements: ['id' => '\d+'])]
     public function show(?Category $category): Response
     {
         if (!$category) {
@@ -57,7 +57,7 @@ class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'category_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'category_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function edit(?Category $category, Request $request, EntityManagerInterface $em): Response
     {
@@ -80,7 +80,7 @@ class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/delete', name: 'category_delete', methods: ['POST'])]
+    #[Route('/{id}/delete', name: 'category_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function delete(Request $request, ?Category $category, EntityManagerInterface $em): Response
     {

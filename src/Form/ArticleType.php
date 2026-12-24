@@ -25,10 +25,11 @@ class ArticleType extends AbstractType
             ])
 
             ->add('content', TextareaType::class, [
-                'label' => 'Contenu',
+                'label' => 'Contenu du livre',
+                'help' => 'Astuce : utilisez « ## Titre » pour créer un chapitre et « > Citation » pour une mise en exergue. Les pages se découpent automatiquement.',
                 'attr' => [
-                    'placeholder' => 'Écrivez votre article ici',
-                    'rows' => 8
+                    'placeholder' => "## Chapitre I — Ouverture\n\nÉcrivez votre texte ici…",
+                    'rows' => 14
                 ]
             ])
 

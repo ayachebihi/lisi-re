@@ -1,30 +1,258 @@
 {% extends 'base.html.twig' %}
 {% block title %}{{ article.title }}{% endblock %}
 {% block body %}
-<article class="story story-article">
-    <header class="story-heading">
-    <p><a class="read" href="{{ path('article_index') }}">← Tous les articles</a></p>
-    <div class="metadata">{% if article.category %}<a class="pill" href="{{ path('category_show', {id: article.category.id}) }}">{{ article.category.name }}</a>{% endif %}
-        <time datetime="{{ article.createdAt|date('c') }}">{{ article.createdAt|date('d/m/Y') }}</time>
-        {% if article.author %}<span>Par {{ article.author.email|split('@')|first }}</span>{% endif %}
-    </div>
-    <h1>{{ article.title }}</h1>
+{% set pages = book_pages(article.content, article.title) %}
+{% set chapters = book_chapters(pages) %}
+{% set stats = book_stats(article.content, article.title) %}
+{% set totalBookPages = pages|length + 2 %}{# Page 1 = frontispiece, pages 2..N+1 = content, last page = colophon #}
+
+<section class="book-stage no-book-js"
+         data-book-reader
+         data-book-id="{{ article.id }}"
+         data-book-title="{{ article.title }}"
+         data-book-url="{{ path('article_show', {id: article.id}) }}"
+         data-theme="paper"
+         aria-label="Lecture du livre « {{ article.title }} »">
+
+    <header class="book-header-meta">
+        <a class="book-breadcrumb read" href="{{ path('article_index') }}">← Tous les livres</a>
+        <div class="book-quick-info">
+            {% if article.category %}
+                <a class="pill" href="{{ path('category_show', {id: article.category.id}) }}">{{ article.category.name }}</a>
+            {% endif %}
+            <time datetime="{{ article.createdAt|date('c') }}">{{ article.createdAt|date('d/m/Y') }}</time>
+            {% if article.author %}<span class="dot">Par {{ article.author.email|split('@')|first }}</span>{% endif %}
+            <span class="dot">{{ stats.pageCount }} pages</span>
+            <span class="dot">~{{ stats.readingMinutes }} min</span>
+        </div>
     </header>
-    <img class="story-image" src="{{ asset(article_image(article.image)) }}" alt="" width="960" height="480">
-    <div class="prose">{{ article.content|nl2br }}</div>
-    <div class="actions story-tags">{% for tag in article.tags %}<a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">{{ tag.name }}</a>{% endfor %}</div>
-</article>
-{% if related %}<section class="section"><h2>À lire aussi</h2>{% include 'shared/cards.html.twig' with {articles: related} %}</section>{% endif %}
-<section class="section story" id="commentaires"><h2>Commentaires</h2>
-{% for comment in article.comments %}
-    <article class="panel comment"><div class="metadata"><strong>{{ comment.author.email|split('@')|first }}</strong><time datetime="{{ comment.createdAt|date('c') }}">{{ comment.createdAt|date('d/m/Y H:i') }}</time></div>
-    <p>{{ comment.content|nl2br }}</p>
-    {% if app.user and (app.user.id == comment.author.id or is_granted('ROLE_ADMIN')) %}<div class="actions">
-        <a class="button" href="{{ path('app_comment_edit', {id: comment.id}) }}">Modifier</a>
-        {% include 'shared/delete.html.twig' with {route: 'comment_delete', token: 'comment_delete_', id: comment.id} %}
-    </div>{% endif %}</article>
-{% else %}<p class="empty">Aucun commentaire pour le moment.</p>{% endfor %}
-{% if commentForm %}<div class="panel">{{ form_start(commentForm) }}{{ form_widget(commentForm) }}<button class="button primary">Publier</button>{{ form_end(commentForm) }}</div>
-{% else %}<p><a href="{{ path('app_login') }}">Connectez-vous</a> pour commenter.</p>{% endif %}
+
+    <div class="book-desk">
+        <div class="book-resume-banner" data-book-resume hidden>
+            <span data-book-resume-text>Vous aviez laissé un marque-page dans ce livre.</span>
+            <div class="actions">
+                <button type="button" class="button primary" data-book-resume-go>Reprendre la lecture</button>
+                <button type="button" class="button" data-book-resume-dismiss>Ignorer</button>
+            </div>
+        </div>
+
+        <div class="book-toolbar" role="toolbar" aria-label="Outils de lecture">
+            <div class="book-toolbar-group">
+                {% if chapters %}
+                <div class="book-toc-wrap">
+                    <button type="button" class="book-tool-btn" data-book-toc-toggle aria-expanded="false" aria-controls="book-toc-{{ article.id }}">
+                        {% include 'shared/icon.html.twig' with {icon: 'list'} only %}
+                        Sommaire
+                    </button>
+                    <div class="book-toc-popover" id="book-toc-{{ article.id }}" data-book-toc-popover hidden>
+                        <h4>Chapitres</h4>
+                        <button type="button" data-book-goto="1"><span>Page de titre</span><span>p. 1</span></button>
+                        {% for chapter in chapters %}
+                            <button type="button" data-book-goto="{{ chapter.page }}">
+                                <span>{{ chapter.title }}</span>
+                                <span>p. {{ chapter.page }}</span>
+                            </button>
+                        {% endfor %}
+                        <button type="button" data-book-goto="{{ totalBookPages }}"><span>Épilogue &amp; notes</span><span>p. {{ totalBookPages }}</span></button>
+                    </div>
+                </div>
+                {% endif %}
+                <button type="button" class="book-tool-btn" data-book-bookmark aria-pressed="false">
+                    {% include 'shared/icon.html.twig' with {icon: 'bookmark'} only %}
+                    <span data-bookmark-label>Marquer cette page</span>
+                </button>
+            </div>
+
+            <span class="book-status-label" data-book-status aria-live="polite">Page 1 sur {{ totalBookPages }}</span>
+
+            <div class="book-toolbar-group">
+                <button type="button" class="book-tool-btn" data-book-font="down" aria-label="Réduire la taille du texte">A−</button>
+                <button type="button" class="book-tool-btn" data-book-font="up" aria-label="Agrandir la taille du texte">A+</button>
+                <button type="button" class="book-tool-btn is-active" data-book-theme="paper" aria-pressed="true">Papier</button>
+                <button type="button" class="book-tool-btn" data-book-theme="sepia" aria-pressed="false">Sépia</button>
+                <button type="button" class="book-tool-btn" data-book-theme="night" aria-pressed="false">Nuit</button>
+                <button type="button" class="book-tool-btn" data-book-focus aria-pressed="false">
+                    {% include 'shared/icon.html.twig' with {icon: 'expand'} only %}
+                    <span data-focus-label>Focus</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="book-perspective">
+            <div class="book-hardcover">
+                <button type="button" class="book-ribbon" data-book-bookmark aria-label="Placer ou retirer le marque-page" aria-pressed="false"></button>
+
+                <div class="book-spread" data-book-spread>
+                    {# PAGE 1 — Frontispiece / Title & Cover Page #}
+                    <article class="book-page book-frontispiece" data-book-page="1" aria-label="Page 1 : Page de titre">
+                        <div>
+                            <p class="front-edition">Édition Lisière{% if article.category %} · {{ article.category.name }}{% endif %}</p>
+                            <div class="front-photo-frame">
+                                <img src="{{ asset(article_image(article.image)) }}" alt="{{ article.title }}" width="800" height="460">
+                            </div>
+                            <h1 class="front-title">{{ article.title }}</h1>
+                            <p class="front-byline">
+                                {% if article.author %}Par {{ article.author.email|split('@')|first }} · {% endif %}
+                                {{ article.createdAt|date('d/m/Y') }} · {{ stats.words }} mots · ~{{ stats.readingMinutes }} min
+                            </p>
+                        </div>
+
+                        {% if chapters %}
+                        <nav class="front-toc" aria-label="Sommaire du livre">
+                            <p class="front-toc-title">Sommaire</p>
+                            <ul class="front-toc-list">
+                                {% for chapter in chapters|slice(0, 6) %}
+                                    <li>
+                                        <button type="button" data-book-goto="{{ chapter.page }}">
+                                            <span>{{ chapter.title }}</span>
+                                            <span class="front-toc-dots" aria-hidden="true"></span>
+                                            <span class="front-toc-page">{{ chapter.page }}</span>
+                                        </button>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+
+                        <div class="front-hint">Tournez la page pour commencer →</div>
+
+                        <footer class="page-running-foot">
+                            <span>Lisière</span>
+                            <span class="page-folio">1</span>
+                        </footer>
+                    </article>
+
+                    {# PAGES 2..N+1 — Content Pages #}
+                    {% for page in pages %}
+                        <article class="book-page" data-book-page="{{ page.number }}" aria-label="Page {{ page.number }}" hidden>
+                            <header class="page-running-head">
+                                <span>{{ page.number is even ? (article.category ? article.category.name : 'Lisière') : article.title }}</span>
+                                <span>{{ page.number is even ? page.runningChapter : 'Édition Lisière' }}</span>
+                            </header>
+
+                            <div class="page-body">
+                                {% set dropCapPending = page.isChapterStart %}
+                                {% for block in page.blocks %}
+                                    {% if block.type == 'heading' %}
+                                        <div class="page-chapter-block">
+                                            <span class="page-chapter-kicker">Chapitre</span>
+                                            <h2 class="page-chapter-title">{{ block.text }}</h2>
+                                            <div class="page-ornament" aria-hidden="true">❦</div>
+                                        </div>
+                                        {% set dropCapPending = true %}
+                                    {% elseif block.type == 'quote' %}
+                                        <blockquote class="page-quote">{{ block.text }}</blockquote>
+                                    {% else %}
+                                        <p{% if dropCapPending %} class="has-dropcap"{% set dropCapPending = false %}{% endif %}>{{ block.text }}</p>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <footer class="page-running-foot">
+                                <span class="page-folio">{{ page.number }}</span>
+                                <span>{{ totalBookPages }}</span>
+                            </footer>
+                        </article>
+                    {% endfor %}
+
+                    {# FINAL PAGE — Colophon & End Page #}
+                    <article class="book-page book-colophon" data-book-page="{{ totalBookPages }}" aria-label="Page {{ totalBookPages }} : Fin du livre" hidden>
+                        <p class="front-edition">Fin de la lecture</p>
+                        <p class="colophon-fin">FIN</p>
+                        <div class="page-ornament" aria-hidden="true">❦</div>
+                        <p class="colophon-note">
+                            Vous venez d’achever « {{ article.title }} » — {{ stats.words }} mots, environ {{ stats.readingMinutes }} minutes de lecture dans la revue Lisière.
+                        </p>
+                        {% if article.tags|length %}
+                        <div class="colophon-tags">
+                            {% for tag in article.tags %}
+                                <a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">#{{ tag.name }}</a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="colophon-actions">
+                            <button type="button" class="button" data-book-goto="1">↺ Relire depuis le début</button>
+                            <a class="button primary" href="#commentaires">↓ Commentaires ({{ comments|length }})</a>
+                        </div>
+                        <footer class="page-running-foot" style="width:100%;">
+                            <span class="page-folio">{{ totalBookPages }}</span>
+                            <span>Lisière</span>
+                        </footer>
+                    </article>
+
+                    <button type="button" class="book-corner-btn prev" data-book-prev aria-label="Page précédente" title="Page précédente"></button>
+                    <button type="button" class="book-corner-btn next" data-book-next aria-label="Page suivante" title="Page suivante"></button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="book-nav" aria-label="Navigation entre les pages du livre">
+            <button type="button" class="book-turn-btn is-secondary" data-book-prev>
+                {% include 'shared/icon.html.twig' with {icon: 'chevronLeft'} only %}
+                Page précédente
+            </button>
+
+            <div class="book-progress-wrap">
+                <div class="book-progress-meta">
+                    <span data-book-status>Page 1 sur {{ totalBookPages }}</span>
+                </div>
+                <div class="book-progress-track" aria-hidden="true">
+                    <div class="book-progress-fill" data-book-progress></div>
+                </div>
+                <div class="book-dots" data-book-dots role="group" aria-label="Accès rapide aux pages"></div>
+            </div>
+
+            <button type="button" class="book-turn-btn" data-book-next>
+                Page suivante
+                {% include 'shared/icon.html.twig' with {icon: 'chevronRight'} only %}
+            </button>
+        </nav>
+
+        <p class="book-kbd-hint">
+            Astuce : utilisez les touches <kbd>←</kbd> et <kbd>→</kbd> pour tourner les pages, ou cliquez sur le ruban en haut pour placer un marque-page.
+        </p>
+    </div>
+
+    {% if article.tags|length %}
+    <div class="actions story-tags" style="margin-top: 1.25rem; max-width: 1120px;">
+        {% for tag in article.tags %}
+            <a class="pill" href="{{ path('articles_by_tag', {id: tag.id}) }}">{{ tag.name }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+{% if related %}
+<section class="section">
+    <div class="section-heading"><h2>Autres livres à feuilleter</h2><a class="read" href="{{ path('article_index') }}">Toute la bibliothèque ↗</a></div>
+    {% include 'shared/cards.html.twig' with {articles: related} %}
+</section>
+{% endif %}
+
+<section class="section story" id="commentaires">
+    <h2>Commentaires ({{ comments|length }})</h2>
+    {% for comment in comments %}
+        <article class="panel comment">
+            <div class="metadata">
+                <strong>{{ comment.author.email|split('@')|first }}</strong>
+                <time datetime="{{ comment.createdAt|date('c') }}">{{ comment.createdAt|date('d/m/Y H:i') }}</time>
+            </div>
+            <p>{{ comment.content|nl2br }}</p>
+            {% if app.user and (app.user.id == comment.author.id or is_granted('ROLE_ADMIN')) %}
+            <div class="actions">
+                <a class="button" href="{{ path('app_comment_edit', {id: comment.id}) }}">Modifier</a>
+                {% include 'shared/delete.html.twig' with {route: 'comment_delete', token: 'comment_delete_', id: comment.id} %}
+            </div>
+            {% endif %}
+        </article>
+    {% else %}
+        <p class="empty">Aucun commentaire pour le moment.</p>
+    {% endfor %}
+
+    {% if commentForm %}
+        <div class="panel">{{ form_start(commentForm) }}{{ form_widget(commentForm) }}<button class="button primary">Publier</button>{{ form_end(commentForm) }}</div>
+    {% else %}
+        <p><a href="{{ path('app_login') }}">Connectez-vous</a> pour laisser une note de lecture.</p>
+    {% endif %}
 </section>
 {% endblock %}

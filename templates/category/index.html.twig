@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
 {% block title %}Catégories{% endblock %}
 {% block body %}<h1>Catégories</h1><div class="topics">
-{% for item in categories %}<a class="topic" href="{{ path('category_show', {id: item.id}) }}">{{ item.name }} <span aria-hidden="true">↗</span></a>
+{% for item in categories %}<a class="topic" href="{{ path('category_show', {id: item.id}) }}"><span>{{ item.name }}</span><span aria-hidden="true">{{ item.articles|length }} ↗</span></a>
 {% else %}<p class="empty">Aucun élément disponible.</p>{% endfor %}</div>{% endblock %}

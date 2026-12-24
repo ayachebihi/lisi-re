@@ -46,7 +46,7 @@ class TagController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name:'tag_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name:'tag_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function edit(Request $request, Tag $tag, EntityManagerInterface $em): Response
     {
@@ -64,7 +64,7 @@ class TagController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/articles', name:'articles_by_tag')]
+    #[Route('/{id}/articles', name:'articles_by_tag', requirements: ['id' => '\d+'])]
     public function articlesByTag(Tag $tag, ArticleRepository $articleRepository): Response
     {
         $articles = $articleRepository->createQueryBuilder('a')
@@ -81,7 +81,7 @@ class TagController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/delete', name:'tag_delete', methods: ['POST'])]
+    #[Route('/{id}/delete', name:'tag_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function delete(Request $request, Tag $tag, EntityManagerInterface $em): Response
     {

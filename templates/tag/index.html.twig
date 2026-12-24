@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
 {% block title %}Tags{% endblock %}
 {% block body %}<h1>Tags</h1><div class="topics">
-{% for item in tags %}<a class="topic" href="{{ path('articles_by_tag', {id: item.id}) }}">{{ item.name }} <span aria-hidden="true">↗</span></a>
+{% for item in tags %}<a class="topic" href="{{ path('articles_by_tag', {id: item.id}) }}"><span>#{{ item.name }}</span><span aria-hidden="true">{{ item.articles|length }} ↗</span></a>
 {% else %}<p class="empty">Aucun élément disponible.</p>{% endfor %}</div>{% endblock %}
